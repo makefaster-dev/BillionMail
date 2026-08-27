@@ -4,9 +4,9 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"build": "rsbuild build",
-		"build:git": "node git-pull.js && rsbuild build && node build-for-git.js",
-		"build:deploy": "rsbuild build && node deploy.js",
+		"build": "rsbuild build && node build/precompress.mjs",
+		"build:git": "node git-pull.js && rsbuild build && node build/precompress.mjs && node build-for-git.js",
+		"build:deploy": "rsbuild build && node build/precompress.mjs && node deploy.js",
 		"dev": "rsbuild dev",
 		"operation": "rsbuild dev RSBUILD_MODE=operation --open --mode=development",
 		"preview": "rsbuild preview",

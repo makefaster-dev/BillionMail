@@ -32,6 +32,7 @@ import (
 	rbac2 "billionmail-core/internal/service/rbac"
 	"billionmail-core/internal/service/redis_initialization"
 	"billionmail-core/internal/service/rspamd"
+	"billionmail-core/internal/service/static_compression"
 	"billionmail-core/internal/service/timers"
 	"context"
 	"crypto/tls"
@@ -224,6 +225,9 @@ var (
 				"/unsubscribe_success.html":      {},
 				"/subscribe_form_code.html":      {},
 			}
+
+			// Serve precompressed static assets when the client supports them
+			s.BindHookHandler("/*", ghttp.HookBeforeServe, static_compression.ServePrecompressed)
 
 			// Bind Server Hooks
 			s.BindHookHandlerByMap("/*", map[ghttp.HookName]ghttp.HandlerFunc{
