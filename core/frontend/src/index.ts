@@ -13,6 +13,11 @@ const app = createApp(App)
 app.use(i18n)
 app.use(pinia)
 app.use(router)
-app.mount('#root')
+
+// Keep the static boot shell on screen until the first route (including its
+// async component) is ready, so mounting never blanks the page.
+router.isReady().then(() => {
+	app.mount('#root')
+})
 
 export { app }
