@@ -226,6 +226,11 @@ var (
 				"/subscribe_form_code.html":      {},
 			}
 
+			// Content-hashed build assets never change; let clients cache them.
+			// Registered before the precompression hook so the header also
+			// applies to responses that hook serves.
+			s.BindHookHandler("/*", ghttp.HookBeforeServe, static_compression.SetImmutableCacheHeaders)
+
 			// Serve precompressed static assets when the client supports them
 			s.BindHookHandler("/*", ghttp.HookBeforeServe, static_compression.ServePrecompressed)
 

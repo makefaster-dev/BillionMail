@@ -25,6 +25,19 @@ var compressibleExts = map[string]bool{
 	".ico":  true,
 }
 
+// SetImmutableCacheHeaders is a BeforeServe hook: build assets carry a content
+// hash in their filename, so they can be cached for a year and never
+// revalidated.
+func SetImmutableCacheHeaders(r *ghttp.Request) {
+	if r.Method != "GET" && r.Method != "HEAD" {
+		return
+	}
+
+	if strings.HasPrefix(r.URL.Path, "/static/") {
+		r.Response.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	}
+}
+
 // ServePrecompressed is a BeforeServe hook: when the request targets a static
 // asset and a .br or .gz sibling exists, serve the sibling with the proper
 // Content-Encoding instead of letting the default file server send it raw.
