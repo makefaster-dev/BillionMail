@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
-import { is, isDev } from '@/utils'
+import { isDev } from '@/utils'
 
 // Routes reflect list
 const routesReflectList = [
@@ -24,7 +24,9 @@ const routesReflectList = [
 const modules = import.meta.webpackContext('./modules', {
 	// Whether to search for subdirectories
 	recursive: false,
-	regExp: /^[^.]+\.ts$/,
+	// Match module files with or without the bundler's leading './' prefix,
+	// excluding dotted names such as *.test.ts.
+	regExp: /^(\.\/)?[^.]+\.ts$/,
 })
 
 // Module routes
@@ -32,18 +34,23 @@ export let menuList: RouteRecordRaw[] = []
 
 // Iterate through the module list to generate module routes
 for (const path of modules.keys()) {
-	const mod = modules(path)
-	if (is<{ default: RouteRecordRaw }>(mod, 'Module')) {
+	// Bundlers do not always tag context modules as '[object Module]', so
+	// detect a route module by its default export instead.
+	const mod = modules(path) as { default?: RouteRecordRaw }
+	if (mod && mod.default && typeof mod.default.path === 'string') {
 		menuList.push(mod.default)
 	}
 }
 
-// Sort module routes
-menuList = menuList.reduce((p: RouteRecordRaw[], v: RouteRecordRaw) => {
-	const routeIndex = routesReflectList.findIndex(item => item == v.meta!.title)
-	p[routeIndex] = v
-	return p
-}, [] as RouteRecordRaw[])
+// Sort module routes. Entries in routesReflectList without a matching module
+// would otherwise leave holes in the array, which breaks route resolution.
+menuList = menuList
+	.reduce((p: RouteRecordRaw[], v: RouteRecordRaw) => {
+		const routeIndex = routesReflectList.findIndex(item => item == v.meta!.title)
+		p[routeIndex] = v
+		return p
+	}, [] as RouteRecordRaw[])
+	.filter(Boolean)
 
 const otherArray: RouteRecordRaw[] = []
 
